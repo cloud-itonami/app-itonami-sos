@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sos-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSos",
+  "ontologySha256": "0b4347aa870f94993f76fa9cfd1141ff7a30c7718e9fb88b10ae4758190eaefa",
+  "ontologyMetadataSha256": "871a969c395b86caff6a8a9a1fd862bbf879c754d61a9bbce5bc9dcd07539229",
+  "sdkTreeSha256": "dff2014a5d15af28938a71a71ab898c22801f0aae95df9bdffb22f0a6c726093",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a4d867226cc53a207d533b96bd01f63018bfb8b2bd5f4c45691652b70fb3417c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0c28c9ddf6e01781aad77bb8e5515ce8cf9a025a681c8555f1d795b121d2be82"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e7f8c566b4497d3b58c1ef2e7b1d5428398fe66194dcb3142b1b716160c33ea8"
+    },
+    {
+      "path": "sdk/ontology/actions/flagComponentStatus.ts",
+      "sha256": "4d99473d705c6fea2758edc512a3159062ddc0a1c11005123347766c86959832"
+    },
+    {
+      "path": "sdk/ontology/actions/registerScaffoldArtifact.ts",
+      "sha256": "653a8fb7b54a4c5af2681413f1d2702fea93eb7486f56d8f97132f24ccaecfd8"
+    },
+    {
+      "path": "sdk/ontology/actions/runDocumentationCheck.ts",
+      "sha256": "f8e0b41da7ba2a05fe8a504fbe55435acd9e6d3bcf78a6a5b18a0d4a9ae022b9"
+    },
+    {
+      "path": "sdk/ontology/actions/updateMigrationState.ts",
+      "sha256": "eade4d2f526b6e77f19fd8832d909197dd0ce53e343bc5a33b26ee4a5a00afc1"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyCustodyIntegrity.ts",
+      "sha256": "57158e3cf70c2ece42c46af6547954375a4b9e2179ae12f47358916802ae9d59"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "2a60d16c18f2bb65ead88900ba115b19aef0906d1f76108198705e4f25a5d938"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9fa56a0249e8675868e5af62677565a074a579743c03df4a9a916d3c70c122cb"
+    },
+    {
+      "path": "sdk/ontology/objects/BlueprintDefinition.ts",
+      "sha256": "a7070fd09c8557bfe166d318b774ee6e4c68ef4bece8739a7c4bce8a6b6ee39c"
+    },
+    {
+      "path": "sdk/ontology/objects/CustodyRecord.ts",
+      "sha256": "acd17c2ddc1adf205e01d7e8bb079bb823dda5aff6e81626da10b9adf4536345"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationEntry.ts",
+      "sha256": "ab6bccdbaf78342ef231fd4654bbeb343b2efc99ccf0e31530917c2fc4025e5d"
+    },
+    {
+      "path": "sdk/ontology/objects/ScaffoldArtifact.ts",
+      "sha256": "6c54c8256731ef10935943e47641ad5a995bcef6b791d048d39a46d0c137023e"
+    },
+    {
+      "path": "sdk/ontology/objects/SvelteComponent.ts",
+      "sha256": "22dc0d7309f67769db6f47d94a7c972286307486887b511440b3cfc40fadeb48"
+    },
+    {
+      "path": "sdk/ontology/objects/VerificationCheck.ts",
+      "sha256": "d1bb89104d4673fd7d6eb61807c2c49a6281af34d5c0ba6f24804cc90cd3de57"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
