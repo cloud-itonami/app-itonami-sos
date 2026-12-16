@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.sosvisualizationscaffold.ontology
+(ontology cloud.itonami.itonamisosscaffold.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sos")
-  (:iri-base "https://itonami.cloud/ns/sos-visualization-scaffold#")
+  (:iri-base "https://itonami.cloud/ns/itonami-sos-scaffold#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :sos-visualization-scaffold/ScaffoldArtifact
+  (class :itonami-sos-scaffold/ScaffoldArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/artifactId)
-    (:required [:sos-visualization-scaffold/artifactId :sos-visualization-scaffold/filePath :sos-visualization-scaffold/origin :sos-visualization-scaffold/byteSize :sos-visualization-scaffold/extractionDate :sos-visualization-scaffold/blueprintId :sos-visualization-scaffold/checkId :sos-visualization-scaffold/migrationId])
-    (:invariant "inheritedCount + addedCount must equal total tracked files at extraction time (16), and any post-extraction additions must be documented sep")
-    (:meaning "Tracks the origin and custody chain of each file extracted from etzhayyim/root, enforcing that inherited and added counts remain consistent"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/filePath :itonami-sos-scaffold/origin :itonami-sos-scaffold/byteSize :itonami-sos-scaffold/extractionTimestamp :itonami-sos-scaffold/isExecutable])
+    (:invariant "Every ScaffoldArtifact must have exactly one origin value (inherited or added) and a non-null extractionTimestamp.")
+    (:meaning "Establishes the origin chain of each artifact back to etzhayyim/root or extraction-time addition."))
 
-  (class :sos-visualization-scaffold/CustodyRecord
+  (class :itonami-sos-scaffold/CustodyRecord
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/custodyId)
-    (:required [:sos-visualization-scaffold/custodyId :sos-visualization-scaffold/verifiedAt :sos-visualization-scaffold/inheritedCount :sos-visualization-scaffold/addedCount :sos-visualization-scaffold/isIntact :sos-visualization-scaffold/artifactId])
-    (:invariant "No documentation claim may remain unverified for more than 30 days without an explicit exception record.")
-    (:meaning "Ensures that every documentation claim in README.md, AGENTS.md, PROJECT.jsonld, and appview/README.md is either verified or explicitly flagg"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/custodyTimestamp :itonami-sos-scaffold/integrityScore :itonami-sos-scaffold/statusLabel])
+    (:invariant "A CustodyRecord's validationDigest must be a 64-character hex string and executionMode must be one of VALIDATE_ONLY or VALIDATE_AND_EXECUTE.")
+    (:meaning "Binds a scaffold artifact to a governed execution mode via a SHA-256 validation digest."))
 
-  (class :sos-visualization-scaffold/VerificationCheck
+  (class :itonami-sos-scaffold/MigrationEntry
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/checkId)
-    (:required [:sos-visualization-scaffold/checkId :sos-visualization-scaffold/claimText :sos-visualization-scaffold/result :sos-visualization-scaffold/runDate])
-    (:invariant "isicRev5Code must match a valid entry in the cloud-itonami/app-itonami-org-un-isic reference table.")
-    (:meaning "Validates that blueprint.edn fields (isic-rev5, domain, name) conform to the itonami-lib blueprint schema and the ISIC Rev.5 structure table"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/changeType :itonami-sos-scaffold/allowedBy :itonami-sos-scaffold/migrationTimestamp :itonami-sos-scaffold/isReversible])
+    (:invariant "Each MigrationEntry's allowedBy field must reference a valid key in the migration.edn allowed-additions set.")
+    (:meaning "Ensures that only changes explicitly allowed by migration.edn :allowed-additions are recorded."))
 
-  (class :sos-visualization-scaffold/BlueprintDefinition
+  (class :itonami-sos-scaffold/VerificationCheck
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/blueprintId)
-    (:required [:sos-visualization-scaffold/blueprintId :sos-visualization-scaffold/isicRev5Code :sos-visualization-scaffold/domainSlug :sos-visualization-scaffold/blueprintName])
-    (:invariant "The set of files marked as added must be a subset of :allowed-additions in migration.edn, with zero unauthorized additions.")
-    (:meaning "Guarantees that migration.edn :allowed-additions lists exactly the files added during extraction and no unauthorized additions exist."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/checkName :itonami-sos-scaffold/status :itonami-sos-scaffold/lastRunTimestamp :itonami-sos-scaffold/failureCount])
+    (:invariant "A CustodyRecord cannot transition to VALIDATE_AND_EXECUTE unless all linked VerificationChecks have status equal to pass.")
+    (:meaning "Acts as a machine-checkable gate that must pass before a custody record can advance to execution."))
 
-  (class :sos-visualization-scaffold/MigrationEntry
+  (class :itonami-sos-scaffold/SvelteComponent
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/migrationId)
-    (:required [:sos-visualization-scaffold/migrationId :sos-visualization-scaffold/allowedAdditions :sos-visualization-scaffold/migrationState :sos-visualization-scaffold/migratedAt])
-    (:invariant "A component is marked executable only if pnpm install completes without error and vite build succeeds.")
-    (:meaning "Classifies Svelte components as executable or scaffold-only based on dependency resolution and build feasibility."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/componentName :itonami-sos-scaffold/lineCount :itonami-sos-scaffold/isMounted :itonami-sos-scaffold/buildTimestamp])
+    (:invariant "Every BlueprintDefinition must have a non-null isicRev5Code matching the ISIC Rev.5 structure table.")
+    (:meaning "Provides the ISIC Rev.5 and domain classification that governs which artifacts belong to this scaffold."))
 
-  (class :sos-visualization-scaffold/SvelteComponent
+  (class :itonami-sos-scaffold/BlueprintDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:sos-visualization-scaffold/DomainGovernedArtifact])
-    (:primary-key :sos-visualization-scaffold/componentId)
-    (:required [:sos-visualization-scaffold/componentId :sos-visualization-scaffold/componentPath :sos-visualization-scaffold/lineCount :sos-visualization-scaffold/isExecutable :sos-visualization-scaffold/lastModified :sos-visualization-scaffold/blueprintId])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-sos-scaffold/entityId)
+    (:required [:itonami-sos-scaffold/entityId :itonami-sos-scaffold/blueprintId :itonami-sos-scaffold/isicRev5Code :itonami-sos-scaffold/domainSlug :itonami-sos-scaffold/creationTimestamp])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A Svelte source file within the appview scaffold, tracked for executability status."))
+    (:meaning "Top-level blueprint metadata from blueprint.edn defining the domain classification and ISIC code."))
 
-  (relation :sos-visualization-scaffold/containsScaffoldArtifact
-    (:from :sos-visualization-scaffold/BlueprintDefinition)
-    (:to :sos-visualization-scaffold/ScaffoldArtifact)
-    (:foreign-key :sos-visualization-scaffold/blueprintId))
+  (relation :itonami-sos-scaffold/scaffoldArtifactHasCustodyRecord
+    (:from :itonami-sos-scaffold/ScaffoldArtifact)
+    (:to :itonami-sos-scaffold/CustodyRecord)
+    (:foreign-key :itonami-sos-scaffold/entityId))
 
-  (relation :sos-visualization-scaffold/verifiedByCustodyRecord
-    (:from :sos-visualization-scaffold/ScaffoldArtifact)
-    (:to :sos-visualization-scaffold/CustodyRecord)
-    (:foreign-key :sos-visualization-scaffold/artifactId))
+  (relation :itonami-sos-scaffold/migrationEntryAffectsScaffoldArtifact
+    (:from :itonami-sos-scaffold/MigrationEntry)
+    (:to :itonami-sos-scaffold/ScaffoldArtifact)
+    (:foreign-key :itonami-sos-scaffold/entityId))
 
-  (relation :sos-visualization-scaffold/checksClaim
-    (:from :sos-visualization-scaffold/VerificationCheck)
-    (:to :sos-visualization-scaffold/ScaffoldArtifact)
-    (:foreign-key :sos-visualization-scaffold/checkId))
+  (relation :itonami-sos-scaffold/verificationCheckValidatesCustodyRecord
+    (:from :itonami-sos-scaffold/VerificationCheck)
+    (:to :itonami-sos-scaffold/CustodyRecord)
+    (:foreign-key :itonami-sos-scaffold/entityId))
 
-  (relation :sos-visualization-scaffold/permitsAddition
-    (:from :sos-visualization-scaffold/MigrationEntry)
-    (:to :sos-visualization-scaffold/ScaffoldArtifact)
-    (:foreign-key :sos-visualization-scaffold/migrationId))
+  (relation :itonami-sos-scaffold/svelteComponentBelongsToScaffoldArtifact
+    (:from :itonami-sos-scaffold/SvelteComponent)
+    (:to :itonami-sos-scaffold/ScaffoldArtifact)
+    (:foreign-key :itonami-sos-scaffold/entityId))
 
-  (relation :sos-visualization-scaffold/hostsComponent
-    (:from :sos-visualization-scaffold/BlueprintDefinition)
-    (:to :sos-visualization-scaffold/SvelteComponent)
-    (:foreign-key :sos-visualization-scaffold/blueprintId))
+  (relation :itonami-sos-scaffold/blueprintDefinitionGovernsScaffoldArtifact
+    (:from :itonami-sos-scaffold/BlueprintDefinition)
+    (:to :itonami-sos-scaffold/ScaffoldArtifact)
+    (:foreign-key :itonami-sos-scaffold/entityId))
 
-  (action :sos-visualization-scaffold/verify-custody-integrity
-    (:target :sos-visualization-scaffold/CustodyRecord)
+  (cross-relation :itonami-sos-scaffold/itonamiSosScaffoldToRepositoryAnchor
+    (:from :itonami-sos-scaffold/ScaffoldArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-sos-scaffold/repositoryAnchorId))
+
+  (cross-relation :itonami-sos-scaffold/itonamiSosScaffoldToCanonicalParent
+    (:from :itonami-sos-scaffold/ScaffoldArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-sos-scaffold/canonicalTargetId))
+
+  (action :itonami-sos-scaffold/flag-component-status
+    (:target :itonami-sos-scaffold/SvelteComponent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction."))
+    (:meaning "Updates the isMounted flag on a Svelte component to reflect its current runtime state."))
 
-  (action :sos-visualization-scaffold/run-documentation-check
-    (:target :sos-visualization-scaffold/VerificationCheck)
+  (action :itonami-sos-scaffold/register-scaffold-artifact
+    (:target :itonami-sos-scaffold/ScaffoldArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute a single documentation claim verification via docs/verify-docs-claims.cljk and record the result."))
+    (:meaning "Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata."))
 
-  (action :sos-visualization-scaffold/register-scaffold-artifact
-    (:target :sos-visualization-scaffold/ScaffoldArtifact)
+  (action :itonami-sos-scaffold/run-documentation-check
+    (:target :itonami-sos-scaffold/VerificationCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new file artifact with its origin (inherited or added) and byte size for custody tracking."))
+    (:meaning "Executes a documentation verification step and updates the check status and lastRunTimestamp."))
 
-  (action :sos-visualization-scaffold/update-migration-state
-    (:target :sos-visualization-scaffold/MigrationEntry)
+  (action :itonami-sos-scaffold/update-migration-state
+    (:target :itonami-sos-scaffold/MigrationEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transition the migration entry state and record the timestamp of the last state change."))
+    (:meaning "Advances the migration entry state, recording whether the change is reversible and updating the timestamp."))
 
-  (action :sos-visualization-scaffold/flag-component-status
-    (:target :sos-visualization-scaffold/SvelteComponent)
+  (action :itonami-sos-scaffold/verify-custody-integrity
+    (:target :itonami-sos-scaffold/CustodyRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update whether a Svelte component is executable based on dependency resolution status."))
+    (:meaning "Recomputes the validation digest and integrity score for a custody record to confirm admission binding."))
 
 )

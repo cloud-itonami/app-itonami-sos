@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BlueprintDefinition } from './BlueprintDefinition.js';
+import type { ScaffoldArtifact } from './ScaffoldArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +17,44 @@ import type {
 
 export namespace SvelteComponent {
   export type PropertyKeys =
-    | 'blueprintId'
-    | 'componentId'
-    | 'componentPath'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
+    | 'componentName'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isExecutable'
-    | 'lastModified'
+    | 'isMounted'
     | 'lineCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blueprintDefinition: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly svelteComponents: ScaffoldArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintId'
+     *   display name: 'BuildTimestamp'
      */
-    readonly blueprintId: $PropType['string'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComponentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComponentPath'
+     *   display name: 'ComponentName'
      */
-    readonly componentPath: $PropType['string'] | undefined;
+    readonly componentName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +70,12 @@ export namespace SvelteComponent {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +88,27 @@ export namespace SvelteComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsExecutable'
+     *   display name: 'IsMounted'
      */
-    readonly isExecutable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastModified'
-     */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly isMounted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LineCount'
      */
     readonly lineCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface SvelteComponent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SvelteComponent';
-  primaryKeyApiName: 'componentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SvelteComponent.ObjectSet;
     props: SvelteComponent.Props;
     linksType: SvelteComponent.Links;
     strictProps: SvelteComponent.StrictProps;
-    requiredProps: 'componentId';
+    requiredProps: 'entityId';
     apiName: 'SvelteComponent';
-    description: 'A Svelte source file within the appview scaffold, tracked for executability status.';
+    description: 'A Svelte frontend component tracked within the appview scaffold, representing the visualisation layer.';
     displayName: 'Svelte Component';
     icon: {
       type: 'blueprint';
@@ -146,36 +160,36 @@ export interface SvelteComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      svelteComponents: $ObjectMetadata.Link<ScaffoldArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'componentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintId'
+       *   display name: 'BuildTimestamp'
        */
-      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComponentId'
+       *   display name: 'CanonicalTargetId'
        */
-      componentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComponentPath'
+       *   display name: 'ComponentName'
        */
-      componentPath: $PropertyDef<'string', 'nullable', 'single'>;
+      componentName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +205,12 @@ export interface SvelteComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +223,27 @@ export interface SvelteComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsExecutable'
+       *   display name: 'IsMounted'
        */
-      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastModified'
-       */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isMounted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LineCount'
        */
       lineCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface SvelteComponent extends $ObjectTypeDefinition {
     };
     rid: 'ri.SvelteComponent';
     status: 'ACTIVE';
-    titleProperty: 'componentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const SvelteComponent = {
   type: 'object',
   apiName: 'SvelteComponent',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'componentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SvelteComponent',

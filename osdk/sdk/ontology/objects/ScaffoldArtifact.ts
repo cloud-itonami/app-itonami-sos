@@ -1,10 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BlueprintDefinition } from './BlueprintDefinition.js';
 import type { CustodyRecord } from './CustodyRecord.js';
-import type { VerificationCheck } from './VerificationCheck.js';
 import type { MigrationEntry } from './MigrationEntry.js';
+import type { SvelteComponent } from './SvelteComponent.js';
+import type { BlueprintDefinition } from './BlueprintDefinition.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,41 +22,32 @@ import type {
 
 export namespace ScaffoldArtifact {
   export type PropertyKeys =
-    | 'artifactId'
-    | 'blueprintId'
     | 'byteSize'
-    | 'checkId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'extractionDate'
+    | 'extractionTimestamp'
     | 'filePath'
     | 'governanceStatus'
-    | 'migrationId'
+    | 'isExecutable'
+    | 'ontologyVerificationState'
     | 'origin'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly blueprintDefinition: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly custodyRecords: CustodyRecord.ObjectSet;
     readonly migrationEntry: $SingleLinkAccessor<MigrationEntry>;
-    readonly verificationCheck: $SingleLinkAccessor<VerificationCheck>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly scaffoldArtifact: $SingleLinkAccessor<SvelteComponent>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArtifactId'
-     */
-    readonly artifactId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'BlueprintId'
-     */
-    readonly blueprintId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +57,9 @@ export namespace ScaffoldArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'CheckId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +75,21 @@ export namespace ScaffoldArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExtractionDate'
+     *   display name: 'ExtractionTimestamp'
      */
-    readonly extractionDate: $PropType['timestamp'] | undefined;
+    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -106,15 +105,27 @@ export namespace ScaffoldArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'IsExecutable'
      */
-    readonly migrationId: $PropType['string'] | undefined;
+    readonly isExecutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Origin'
      */
     readonly origin: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,16 +159,16 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ScaffoldArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ScaffoldArtifact.ObjectSet;
     props: ScaffoldArtifact.Props;
     linksType: ScaffoldArtifact.Links;
     strictProps: ScaffoldArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'ScaffoldArtifact';
-    description: 'A tracked file inherited or added during the scaffold extraction from etzhayyim/root.';
+    description: 'A tracked file or component extracted from the upstream etzhayyim/root repository during scaffold generation.';
     displayName: 'Scaffold Artifact';
     icon: {
       type: 'blueprint';
@@ -166,33 +177,23 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       blueprintDefinition: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       custodyRecords: $ObjectMetadata.Link<CustodyRecord, true>;
       migrationEntry: $ObjectMetadata.Link<MigrationEntry, false>;
-      verificationCheck: $ObjectMetadata.Link<VerificationCheck, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      scaffoldArtifact: $ObjectMetadata.Link<SvelteComponent, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArtifactId'
-       */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BlueprintId'
-       */
-      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +203,9 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CheckId'
+       *   display name: 'CanonicalTargetId'
        */
-      checkId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,15 +221,21 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExtractionDate'
+       *   display name: 'ExtractionTimestamp'
        */
-      extractionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,15 +251,27 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'IsExecutable'
        */
-      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Origin'
        */
       origin: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -268,7 +287,7 @@ export interface ScaffoldArtifact extends $ObjectTypeDefinition {
     };
     rid: 'ri.ScaffoldArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -278,7 +297,7 @@ export const ScaffoldArtifact = {
   type: 'object',
   apiName: 'ScaffoldArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ScaffoldArtifact',

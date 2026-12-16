@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyCustodyIntegrity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    addedCount: {
-      displayName: 'AddedCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    artifactId: {
-      displayName: 'ArtifactId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,17 +23,23 @@ export namespace verifyCustodyIntegrity {
       nullable: false;
       type: 'timestamp';
     };
-    custodyId: {
-      displayName: 'CustodyId';
+    custodyTimestamp: {
+      displayName: 'CustodyTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,17 +53,29 @@ export namespace verifyCustodyIntegrity {
       nullable: false;
       type: 'string';
     };
-    inheritedCount: {
-      displayName: 'InheritedCount';
+    integrityScore: {
+      displayName: 'IntegrityScore';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    isIntact: {
-      displayName: 'IsIntact';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +89,43 @@ export namespace verifyCustodyIntegrity {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.
+   * Recomputes the validation digest and integrity score for a custody record to confirm admission binding.
    */
   export interface Params {
-    readonly addedCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly custodyId: ActionParam.PrimitiveType<'string'>;
+    readonly custodyTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inheritedCount: ActionParam.PrimitiveType<'integer'>;
+    readonly integrityScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly isIntact?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.
+     * Recomputes the validation digest and integrity score for a custody record to confirm admission binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyCustodyIntegrity.Params,
@@ -132,29 +140,30 @@ export namespace verifyCustodyIntegrity {
 }
 
 /**
- * Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.
+ * Recomputes the validation digest and integrity score for a custody record to confirm admission binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} addedCount
- * @param {ActionParam.PrimitiveType<"string">} [artifactId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} custodyId
+ * @param {ActionParam.PrimitiveType<"timestamp">} custodyTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} inheritedCount
- * @param {ActionParam.PrimitiveType<"boolean">} [isIntact]
+ * @param {ActionParam.PrimitiveType<"double">} integrityScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} verifiedAt
  */
 export interface verifyCustodyIntegrity extends ActionDefinition<verifyCustodyIntegrity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyCustodyIntegrity';
-    description: 'Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.';
+    description: 'Recomputes the validation digest and integrity score for a custody record to confirm admission binding.';
     displayName: 'Verify Custody Integrity';
     modifiedEntities: {
       CustodyRecord: {

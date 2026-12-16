@@ -2,8 +2,8 @@
   "actionTypes": {
     "flag-component-status": {
       "apiName": "flag-component-status",
-      "description": "Update whether a Svelte component is executable based on dependency resolution status.",
-      "displayName": "Flag Component Executability",
+      "description": "Updates the isMounted flag on a Svelte component to reflect its current runtime state.",
+      "displayName": "Flag Component Status",
       "operations": [
         {
           "objectTypeApiName": "SvelteComponent",
@@ -11,30 +11,30 @@
         }
       ],
       "parameters": {
-        "blueprintId": {
+        "buildTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "BlueprintId",
+          "displayName": "BuildTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "componentId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ComponentId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "componentPath": {
+        "componentName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ComponentPath",
+          "displayName": "ComponentName",
           "required": true,
           "typeClasses": []
         },
@@ -53,6 +53,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -118,22 +127,13 @@
             }
           }
         },
-        "isExecutable": {
+        "isMounted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsExecutable",
+          "displayName": "IsMounted",
           "required": true,
-          "typeClasses": []
-        },
-        "lastModified": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastModified",
-          "required": false,
           "typeClasses": []
         },
         "lineCount": {
@@ -143,6 +143,24 @@
           "description": "",
           "displayName": "LineCount",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "register-scaffold-artifact": {
       "apiName": "register-scaffold-artifact",
-      "description": "Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.",
+      "description": "Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.",
       "displayName": "Register Scaffold Artifact",
       "operations": [
         {
@@ -178,24 +196,6 @@
         }
       ],
       "parameters": {
-        "artifactId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ArtifactId",
-          "required": true,
-          "typeClasses": []
-        },
-        "blueprintId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BlueprintId",
-          "required": false,
-          "typeClasses": []
-        },
         "byteSize": {
           "dataType": {
             "type": "integer"
@@ -205,12 +205,12 @@
           "required": true,
           "typeClasses": []
         },
-        "checkId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CheckId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -229,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -259,12 +268,12 @@
             }
           }
         },
-        "extractionDate": {
+        "extractionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ExtractionDate",
+          "displayName": "ExtractionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -312,12 +321,21 @@
             }
           }
         },
-        "migrationId": {
+        "isExecutable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsExecutable",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -328,6 +346,15 @@
           "description": "",
           "displayName": "Origin",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,8 +381,8 @@
     },
     "run-documentation-check": {
       "apiName": "run-documentation-check",
-      "description": "Execute a single documentation claim verification via docs/verify-docs-claims.cljk and record the result.",
-      "displayName": "Run Documentation Claim Check",
+      "description": "Executes a documentation verification step and updates the check status and lastRunTimestamp.",
+      "displayName": "Run Documentation Check",
       "operations": [
         {
           "objectTypeApiName": "VerificationCheck",
@@ -363,21 +390,21 @@
         }
       ],
       "parameters": {
-        "checkId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CheckId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "claimText": {
+        "checkName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClaimText",
+          "displayName": "CheckName",
           "required": true,
           "typeClasses": []
         },
@@ -396,6 +423,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -425,6 +461,15 @@
               }
             }
           }
+        },
+        "failureCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FailureCount",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -461,21 +506,39 @@
             }
           }
         },
-        "result": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Result",
-          "required": true,
-          "typeClasses": []
-        },
-        "runDate": {
+        "lastRunTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RunDate",
+          "displayName": "LastRunTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +566,7 @@
     },
     "update-migration-state": {
       "apiName": "update-migration-state",
-      "description": "Transition the migration entry state and record the timestamp of the last state change.",
+      "description": "Advances the migration entry state, recording whether the change is reversible and updating the timestamp.",
       "displayName": "Update Migration State",
       "operations": [
         {
@@ -512,12 +575,30 @@
         }
       ],
       "parameters": {
-        "allowedAdditions": {
+        "allowedBy": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AllowedAdditions",
+          "displayName": "AllowedBy",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "changeType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChangeType",
           "required": true,
           "typeClasses": []
         },
@@ -536,6 +617,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -601,31 +691,40 @@
             }
           }
         },
-        "migratedAt": {
+        "isReversible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsReversible",
+          "required": false,
+          "typeClasses": []
+        },
+        "migrationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "MigratedAt",
+          "displayName": "MigrationTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "migrationId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "migrationState": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationState",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +751,7 @@
     },
     "verify-custody-integrity": {
       "apiName": "verify-custody-integrity",
-      "description": "Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.",
+      "description": "Recomputes the validation digest and integrity score for a custody record to confirm admission binding.",
       "displayName": "Verify Custody Integrity",
       "operations": [
         {
@@ -661,21 +760,12 @@
         }
       ],
       "parameters": {
-        "addedCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AddedCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "artifactId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -688,12 +778,12 @@
           "required": true,
           "typeClasses": []
         },
-        "custodyId": {
+        "custodyTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "CustodyId",
+          "displayName": "CustodyTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -703,6 +793,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -768,22 +867,40 @@
             }
           }
         },
-        "inheritedCount": {
+        "integrityScore": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "InheritedCount",
+          "displayName": "IntegrityScore",
           "required": true,
           "typeClasses": []
         },
-        "isIntact": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsIntact",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -803,15 +920,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-custody-integrity",
@@ -820,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sos under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BlueprintDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,19 +1039,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "scaffoldArtifacts",
+          "apiName": "governedScaffoldArtifacts",
           "cardinality": "MANY",
-          "displayName": "scaffoldArtifacts",
-          "linkTypeRid": "ri.BlueprintDefinition.contains-scaffold-artifact.ScaffoldArtifact",
+          "displayName": "governedScaffoldArtifacts",
+          "linkTypeRid": "ri.BlueprintDefinition.blueprint-definition-governs-scaffold-artifact.ScaffoldArtifact",
           "objectTypeApiName": "ScaffoldArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "svelteComponents",
-          "cardinality": "MANY",
-          "displayName": "svelteComponents",
-          "linkTypeRid": "ri.BlueprintDefinition.hosts-component.SvelteComponent",
-          "objectTypeApiName": "SvelteComponent",
           "status": "ACTIVE"
         }
       ],
@@ -959,7 +1051,7 @@
         "aliases": [],
         "apiName": "BlueprintDefinition",
         "datasources": [],
-        "description": "The blueprint.edn classification record defining the domain and ISIC code for the scaffold.",
+        "description": "Top-level blueprint metadata from blueprint.edn defining the domain classification and ISIC code.",
         "displayName": "Blueprint Definition",
         "icon": {
           "color": "#2D72D2",
@@ -967,7 +1059,7 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "blueprintId",
+        "primaryKey": "entityId",
         "properties": {
           "blueprintId": {
             "dataType": {
@@ -981,12 +1073,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "blueprintName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BlueprintName",
-            "rid": "ri.BlueprintDefinition.blueprintName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintDefinition.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -999,6 +1091,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.BlueprintDefinition.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "creationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreationTimestamp",
+            "rid": "ri.BlueprintDefinition.creationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1023,6 +1127,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.BlueprintDefinition.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.BlueprintDefinition.entityId",
             "status": {
               "type": "active"
             },
@@ -1065,6 +1181,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintDefinition.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1092,14 +1232,14 @@
         },
         "rid": "ri.BlueprintDefinition",
         "status": "ACTIVE",
-        "titleProperty": "blueprintId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "CustodyRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1111,9 +1251,18 @@
           "apiName": "scaffoldArtifact",
           "cardinality": "ONE",
           "displayName": "scaffoldArtifact",
-          "foreignKeyPropertyApiName": "artifactId",
-          "linkTypeRid": "ri.ScaffoldArtifact.verified-by-custody-record.CustodyRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ScaffoldArtifact.scaffold-artifact-has-custody-record.CustodyRecord",
           "objectTypeApiName": "ScaffoldArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "verificationCheck",
+          "cardinality": "ONE",
+          "displayName": "verificationCheck",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VerificationCheck.verification-check-validates-custody-record.CustodyRecord",
+          "objectTypeApiName": "VerificationCheck",
           "status": "ACTIVE"
         }
       ],
@@ -1121,7 +1270,7 @@
         "aliases": [],
         "apiName": "CustodyRecord",
         "datasources": [],
-        "description": "A custody verification entry confirming that inherited and added files remain unmodified.",
+        "description": "An immutable record binding a scaffold artifact to a specific custody state and validation digest.",
         "displayName": "Custody Record",
         "icon": {
           "color": "#2D72D2",
@@ -1129,26 +1278,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "custodyId",
+        "primaryKey": "entityId",
         "properties": {
-          "addedCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "AddedCount",
-            "rid": "ri.CustodyRecord.addedCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "artifactId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.CustodyRecord.artifactId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CustodyRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1167,12 +1304,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "custodyId": {
+          "custodyTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "CustodyId",
-            "rid": "ri.CustodyRecord.custodyId",
+            "displayName": "CustodyTimestamp",
+            "rid": "ri.CustodyRecord.custodyTimestamp",
             "status": {
               "type": "active"
             },
@@ -1185,6 +1322,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CustodyRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CustodyRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1215,24 +1364,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inheritedCount": {
+          "integrityScore": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "InheritedCount",
-            "rid": "ri.CustodyRecord.inheritedCount",
+            "displayName": "IntegrityScore",
+            "rid": "ri.CustodyRecord.integrityScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isIntact": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsIntact",
-            "rid": "ri.CustodyRecord.isIntact",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CustodyRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CustodyRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.CustodyRecord.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1262,30 +1435,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "VerifiedAt",
-            "rid": "ri.CustodyRecord.verifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.CustodyRecord",
         "status": "ACTIVE",
-        "titleProperty": "custodyId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MigrationEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1294,10 +1455,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "permittedArtifacts",
+          "apiName": "affectedScaffoldArtifacts",
           "cardinality": "MANY",
-          "displayName": "permittedArtifacts",
-          "linkTypeRid": "ri.MigrationEntry.permits-addition.ScaffoldArtifact",
+          "displayName": "affectedScaffoldArtifacts",
+          "linkTypeRid": "ri.MigrationEntry.migration-entry-affects-scaffold-artifact.ScaffoldArtifact",
           "objectTypeApiName": "ScaffoldArtifact",
           "status": "ACTIVE"
         }
@@ -1306,7 +1467,7 @@
         "aliases": [],
         "apiName": "MigrationEntry",
         "datasources": [],
-        "description": "An entry in migration.edn tracking allowed additions and migration state.",
+        "description": "A record tracking allowed additions or changes permitted by migration.edn during scaffold extraction.",
         "displayName": "Migration Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1314,14 +1475,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "migrationId",
+        "primaryKey": "entityId",
         "properties": {
-          "allowedAdditions": {
+          "allowedBy": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AllowedAdditions",
-            "rid": "ri.MigrationEntry.allowedAdditions",
+            "displayName": "AllowedBy",
+            "rid": "ri.MigrationEntry.allowedBy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "changeType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChangeType",
+            "rid": "ri.MigrationEntry.changeType",
             "status": {
               "type": "active"
             },
@@ -1352,6 +1537,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MigrationEntry.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1376,36 +1573,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migratedAt": {
+          "isReversible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReversible",
+            "rid": "ri.MigrationEntry.isReversible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "migrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "MigratedAt",
-            "rid": "ri.MigrationEntry.migratedAt",
+            "displayName": "MigrationTimestamp",
+            "rid": "ri.MigrationEntry.migrationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationId",
-            "rid": "ri.MigrationEntry.migrationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationState": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationState",
-            "rid": "ri.MigrationEntry.migrationState",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1439,14 +1648,14 @@
         },
         "rid": "ri.MigrationEntry",
         "status": "ACTIVE",
-        "titleProperty": "migrationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ScaffoldArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1455,38 +1664,56 @@
       },
       "linkTypes": [
         {
-          "apiName": "blueprintDefinition",
-          "cardinality": "ONE",
-          "displayName": "blueprintDefinition",
-          "foreignKeyPropertyApiName": "blueprintId",
-          "linkTypeRid": "ri.BlueprintDefinition.contains-scaffold-artifact.ScaffoldArtifact",
-          "objectTypeApiName": "BlueprintDefinition",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "custodyRecords",
           "cardinality": "MANY",
           "displayName": "custodyRecords",
-          "linkTypeRid": "ri.ScaffoldArtifact.verified-by-custody-record.CustodyRecord",
+          "linkTypeRid": "ri.ScaffoldArtifact.scaffold-artifact-has-custody-record.CustodyRecord",
           "objectTypeApiName": "CustodyRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "verificationCheck",
-          "cardinality": "ONE",
-          "displayName": "verificationCheck",
-          "foreignKeyPropertyApiName": "checkId",
-          "linkTypeRid": "ri.VerificationCheck.checks-claim.ScaffoldArtifact",
-          "objectTypeApiName": "VerificationCheck",
           "status": "ACTIVE"
         },
         {
           "apiName": "migrationEntry",
           "cardinality": "ONE",
           "displayName": "migrationEntry",
-          "foreignKeyPropertyApiName": "migrationId",
-          "linkTypeRid": "ri.MigrationEntry.permits-addition.ScaffoldArtifact",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationEntry.migration-entry-affects-scaffold-artifact.ScaffoldArtifact",
           "objectTypeApiName": "MigrationEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "scaffoldArtifact",
+          "cardinality": "ONE",
+          "displayName": "scaffoldArtifact",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SvelteComponent.svelte-component-belongs-to-scaffold-artifact.ScaffoldArtifact",
+          "objectTypeApiName": "SvelteComponent",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "blueprintDefinition",
+          "cardinality": "ONE",
+          "displayName": "blueprintDefinition",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BlueprintDefinition.blueprint-definition-governs-scaffold-artifact.ScaffoldArtifact",
+          "objectTypeApiName": "BlueprintDefinition",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-sos-scaffold-to-repository-anchor.ScaffoldArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-sos-scaffold-to-canonical-parent.ScaffoldArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1494,7 +1721,7 @@
         "aliases": [],
         "apiName": "ScaffoldArtifact",
         "datasources": [],
-        "description": "A tracked file inherited or added during the scaffold extraction from etzhayyim/root.",
+        "description": "A tracked file or component extracted from the upstream etzhayyim/root repository during scaffold generation.",
         "displayName": "Scaffold Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1502,32 +1729,8 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ArtifactId",
-            "rid": "ri.ScaffoldArtifact.artifactId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "blueprintId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BlueprintId",
-            "rid": "ri.ScaffoldArtifact.blueprintId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "byteSize": {
             "dataType": {
               "type": "integer"
@@ -1540,12 +1743,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "checkId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CheckId",
-            "rid": "ri.ScaffoldArtifact.checkId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScaffoldArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1576,6 +1779,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ScaffoldArtifact.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1588,12 +1803,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "extractionDate": {
+          "extractionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ExtractionDate",
-            "rid": "ri.ScaffoldArtifact.extractionDate",
+            "displayName": "ExtractionTimestamp",
+            "rid": "ri.ScaffoldArtifact.extractionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1624,12 +1839,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
+          "isExecutable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsExecutable",
+            "rid": "ri.ScaffoldArtifact.isExecutable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationId",
-            "rid": "ri.ScaffoldArtifact.migrationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScaffoldArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1642,6 +1869,18 @@
             },
             "displayName": "Origin",
             "rid": "ri.ScaffoldArtifact.origin",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScaffoldArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1675,14 +1914,14 @@
         },
         "rid": "ri.ScaffoldArtifact",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SvelteComponent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1691,12 +1930,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "blueprintDefinition",
-          "cardinality": "ONE",
-          "displayName": "blueprintDefinition",
-          "foreignKeyPropertyApiName": "blueprintId",
-          "linkTypeRid": "ri.BlueprintDefinition.hosts-component.SvelteComponent",
-          "objectTypeApiName": "BlueprintDefinition",
+          "apiName": "svelteComponents",
+          "cardinality": "MANY",
+          "displayName": "svelteComponents",
+          "linkTypeRid": "ri.SvelteComponent.svelte-component-belongs-to-scaffold-artifact.ScaffoldArtifact",
+          "objectTypeApiName": "ScaffoldArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1704,7 +1942,7 @@
         "aliases": [],
         "apiName": "SvelteComponent",
         "datasources": [],
-        "description": "A Svelte source file within the appview scaffold, tracked for executability status.",
+        "description": "A Svelte frontend component tracked within the appview scaffold, representing the visualisation layer.",
         "displayName": "Svelte Component",
         "icon": {
           "color": "#2D72D2",
@@ -1712,38 +1950,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "componentId",
+        "primaryKey": "entityId",
         "properties": {
-          "blueprintId": {
+          "buildTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "BlueprintId",
-            "rid": "ri.SvelteComponent.blueprintId",
+            "displayName": "BuildTimestamp",
+            "rid": "ri.SvelteComponent.buildTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "componentId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ComponentId",
-            "rid": "ri.SvelteComponent.componentId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SvelteComponent.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "componentPath": {
+          "componentName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ComponentPath",
-            "rid": "ri.SvelteComponent.componentPath",
+            "displayName": "ComponentName",
+            "rid": "ri.SvelteComponent.componentName",
             "status": {
               "type": "active"
             },
@@ -1774,6 +2012,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SvelteComponent.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1798,24 +2048,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isExecutable": {
+          "isMounted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsExecutable",
-            "rid": "ri.SvelteComponent.isExecutable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModified": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastModified",
-            "rid": "ri.SvelteComponent.lastModified",
+            "displayName": "IsMounted",
+            "rid": "ri.SvelteComponent.isMounted",
             "status": {
               "type": "active"
             },
@@ -1828,6 +2066,30 @@
             },
             "displayName": "LineCount",
             "rid": "ri.SvelteComponent.lineCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SvelteComponent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SvelteComponent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1861,14 +2123,14 @@
         },
         "rid": "ri.SvelteComponent",
         "status": "ACTIVE",
-        "titleProperty": "componentId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "VerificationCheck": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1877,11 +2139,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "checkedArtifacts",
+          "apiName": "validatedCustodyRecords",
           "cardinality": "MANY",
-          "displayName": "checkedArtifacts",
-          "linkTypeRid": "ri.VerificationCheck.checks-claim.ScaffoldArtifact",
-          "objectTypeApiName": "ScaffoldArtifact",
+          "displayName": "validatedCustodyRecords",
+          "linkTypeRid": "ri.VerificationCheck.verification-check-validates-custody-record.CustodyRecord",
+          "objectTypeApiName": "CustodyRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1889,7 +2151,7 @@
         "aliases": [],
         "apiName": "VerificationCheck",
         "datasources": [],
-        "description": "A machine-executable check defined in verify-docs-claims.cljk to validate documentation claims.",
+        "description": "A machine-executable documentation or custody verification step run via verify-docs-claims.cljk.",
         "displayName": "Verification Check",
         "icon": {
           "color": "#2D72D2",
@@ -1897,26 +2159,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "checkId",
+        "primaryKey": "entityId",
         "properties": {
-          "checkId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CheckId",
-            "rid": "ri.VerificationCheck.checkId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VerificationCheck.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "claimText": {
+          "checkName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClaimText",
-            "rid": "ri.VerificationCheck.claimText",
+            "displayName": "CheckName",
+            "rid": "ri.VerificationCheck.checkName",
             "status": {
               "type": "active"
             },
@@ -1947,12 +2209,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.VerificationCheck.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.VerificationCheck.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "failureCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FailureCount",
+            "rid": "ri.VerificationCheck.failureCount",
             "status": {
               "type": "active"
             },
@@ -1971,24 +2257,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "result": {
+          "lastRunTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "Result",
-            "rid": "ri.VerificationCheck.result",
+            "displayName": "LastRunTimestamp",
+            "rid": "ri.VerificationCheck.lastRunTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runDate": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RunDate",
-            "rid": "ri.VerificationCheck.runDate",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VerificationCheck.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VerificationCheck.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.VerificationCheck.status",
             "status": {
               "type": "active"
             },
@@ -2022,57 +2332,179 @@
         },
         "rid": "ri.VerificationCheck",
         "status": "ACTIVE",
-        "titleProperty": "checkId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSosScaffoldGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiSosScaffoldGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-sos-scaffold-to-repository-anchor.ScaffoldArtifact",
+          "objectTypeApiName": "ScaffoldArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSosScaffoldDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiSosScaffoldDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-sos-scaffold-to-canonical-parent.ScaffoldArtifact",
+          "objectTypeApiName": "ScaffoldArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSos",
-    "description": "Ontology for tracking the scaffold extraction, custody, and verification lifecycle of the sos system-of-systems visualization application derived from etzhayyim/root.",
-    "displayName": "System-of-Systems Visualization Scaffold Ontology",
+    "description": "Governed ontology for tracking scaffold artifacts, custody records, migration entries, and verification checks within the etzhayyim system-of-systems visualisation application.",
+    "displayName": "Itonami SOS Scaffold Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sos-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

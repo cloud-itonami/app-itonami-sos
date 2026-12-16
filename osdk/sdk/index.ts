@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BlueprintDefinition,
   CustodyRecord,
+  RepositoryAnchor,
   MigrationEntry,
+  SekaiShushuDomain,
   ScaffoldArtifact,
   SvelteComponent,
   VerificationCheck,

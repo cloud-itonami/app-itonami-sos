@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ScaffoldArtifact } from './ScaffoldArtifact.js';
-import type { SvelteComponent } from './SvelteComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +18,22 @@ import type {
 export namespace BlueprintDefinition {
   export type PropertyKeys =
     | 'blueprintId'
-    | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'creationTimestamp'
     | 'domainSlug'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly scaffoldArtifacts: ScaffoldArtifact.ObjectSet;
-    readonly svelteComponents: SvelteComponent.ObjectSet;
+    readonly governedScaffoldArtifacts: ScaffoldArtifact.ObjectSet;
   }
 
   export interface Props {
@@ -40,19 +42,25 @@ export namespace BlueprintDefinition {
      *
      *   display name: 'BlueprintId'
      */
-    readonly blueprintId: $PropType['string'];
+    readonly blueprintId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blueprintName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreationTimestamp'
+     */
+    readonly creationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -65,6 +73,12 @@ export namespace BlueprintDefinition {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,6 +97,18 @@ export namespace BlueprintDefinition {
      *   display name: 'IsicRev5Code'
      */
     readonly isicRev5Code: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,16 +142,16 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BlueprintDefinition';
-  primaryKeyApiName: 'blueprintId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BlueprintDefinition.ObjectSet;
     props: BlueprintDefinition.Props;
     linksType: BlueprintDefinition.Links;
     strictProps: BlueprintDefinition.StrictProps;
-    requiredProps: 'blueprintId';
+    requiredProps: 'entityId';
     apiName: 'BlueprintDefinition';
-    description: 'The blueprint.edn classification record defining the domain and ISIC code for the scaffold.';
+    description: 'Top-level blueprint metadata from blueprint.edn defining the domain classification and ISIC code.';
     displayName: 'Blueprint Definition';
     icon: {
       type: 'blueprint';
@@ -134,17 +160,16 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scaffoldArtifacts: $ObjectMetadata.Link<ScaffoldArtifact, true>;
-      svelteComponents: $ObjectMetadata.Link<SvelteComponent, true>;
+      governedScaffoldArtifacts: $ObjectMetadata.Link<ScaffoldArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'blueprintId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -152,19 +177,25 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
        *
        *   display name: 'BlueprintId'
        */
-      blueprintId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintName'
+       *   display name: 'CanonicalTargetId'
        */
-      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreationTimestamp'
+       */
+      creationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,6 +208,12 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +235,18 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -210,7 +259,7 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     };
     rid: 'ri.BlueprintDefinition';
     status: 'ACTIVE';
-    titleProperty: 'blueprintId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -220,7 +269,7 @@ export const BlueprintDefinition = {
   type: 'object',
   apiName: 'BlueprintDefinition',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'blueprintId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BlueprintDefinition',

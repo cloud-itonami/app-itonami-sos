@@ -17,28 +17,44 @@ import type {
 
 export namespace MigrationEntry {
   export type PropertyKeys =
-    | 'allowedAdditions'
+    | 'allowedBy'
+    | 'canonicalTargetId'
+    | 'changeType'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'migratedAt'
-    | 'migrationId'
-    | 'migrationState'
+    | 'isReversible'
+    | 'migrationTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly permittedArtifacts: ScaffoldArtifact.ObjectSet;
+    readonly affectedScaffoldArtifacts: ScaffoldArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllowedAdditions'
+     *   display name: 'AllowedBy'
      */
-    readonly allowedAdditions: $PropType['string'] | undefined;
+    readonly allowedBy: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChangeType'
+     */
+    readonly changeType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +70,12 @@ export namespace MigrationEntry {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -66,21 +88,27 @@ export namespace MigrationEntry {
     /**
      *   property status: active
      *
-     *   display name: 'MigratedAt'
+     *   display name: 'IsReversible'
      */
-    readonly migratedAt: $PropType['timestamp'] | undefined;
+    readonly isReversible: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'MigrationTimestamp'
      */
-    readonly migrationId: $PropType['string'];
+    readonly migrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationState'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationState: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,16 +142,16 @@ export interface MigrationEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MigrationEntry';
-  primaryKeyApiName: 'migrationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MigrationEntry.ObjectSet;
     props: MigrationEntry.Props;
     linksType: MigrationEntry.Links;
     strictProps: MigrationEntry.StrictProps;
-    requiredProps: 'migrationId';
+    requiredProps: 'entityId';
     apiName: 'MigrationEntry';
-    description: 'An entry in migration.edn tracking allowed additions and migration state.';
+    description: 'A record tracking allowed additions or changes permitted by migration.edn during scaffold extraction.';
     displayName: 'Migration Entry';
     icon: {
       type: 'blueprint';
@@ -132,24 +160,36 @@ export interface MigrationEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      permittedArtifacts: $ObjectMetadata.Link<ScaffoldArtifact, true>;
+      affectedScaffoldArtifacts: $ObjectMetadata.Link<ScaffoldArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'migrationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AllowedAdditions'
+       *   display name: 'AllowedBy'
        */
-      allowedAdditions: $PropertyDef<'string', 'nullable', 'single'>;
+      allowedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChangeType'
+       */
+      changeType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -165,6 +205,12 @@ export interface MigrationEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -177,21 +223,27 @@ export interface MigrationEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigratedAt'
+       *   display name: 'IsReversible'
        */
-      migratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'MigrationTimestamp'
        */
-      migrationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      migrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationState'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationState: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,7 +259,7 @@ export interface MigrationEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.MigrationEntry';
     status: 'ACTIVE';
-    titleProperty: 'migrationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -217,7 +269,7 @@ export const MigrationEntry = {
   type: 'object',
   apiName: 'MigrationEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'migrationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MigrationEntry',

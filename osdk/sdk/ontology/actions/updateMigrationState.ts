@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateMigrationState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allowedAdditions: {
-      displayName: 'AllowedAdditions';
+    allowedBy: {
+      displayName: 'AllowedBy';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    changeType: {
+      displayName: 'ChangeType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -29,6 +41,12 @@ export namespace updateMigrationState {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,22 +59,28 @@ export namespace updateMigrationState {
       nullable: false;
       type: 'string';
     };
-    migratedAt: {
-      displayName: 'MigratedAt';
+    isReversible: {
+      displayName: 'IsReversible';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    migrationTimestamp: {
+      displayName: 'MigrationTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    migrationId: {
-      displayName: 'MigrationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    migrationState: {
-      displayName: 'MigrationState';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -74,24 +98,32 @@ export namespace updateMigrationState {
   };
 
   /**
-   * Transition the migration entry state and record the timestamp of the last state change.
+   * Advances the migration entry state, recording whether the change is reversible and updating the timestamp.
    */
   export interface Params {
-    readonly allowedAdditions: ActionParam.PrimitiveType<'string'>;
+    readonly allowedBy: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly changeType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly migratedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isReversible?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly migrationId: ActionParam.PrimitiveType<'string'>;
+    readonly migrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly migrationState: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace updateMigrationState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transition the migration entry state and record the timestamp of the last state change.
+     * Advances the migration entry state, recording whether the change is reversible and updating the timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateMigrationState.Params,
@@ -116,27 +148,31 @@ export namespace updateMigrationState {
 }
 
 /**
- * Transition the migration entry state and record the timestamp of the last state change.
+ * Advances the migration entry state, recording whether the change is reversible and updating the timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} allowedAdditions
+ * @param {ActionParam.PrimitiveType<"string">} allowedBy
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} changeType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} migratedAt
- * @param {ActionParam.PrimitiveType<"string">} migrationId
- * @param {ActionParam.PrimitiveType<"string">} migrationState
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
+ * @param {ActionParam.PrimitiveType<"timestamp">} migrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateMigrationState extends ActionDefinition<updateMigrationState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateMigrationState';
-    description: 'Transition the migration entry state and record the timestamp of the last state change.';
+    description: 'Advances the migration entry state, recording whether the change is reversible and updating the timestamp.';
     displayName: 'Update Migration State';
     modifiedEntities: {
       MigrationEntry: {

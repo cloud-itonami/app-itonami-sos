@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagComponentStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    blueprintId: {
-      displayName: 'BlueprintId';
+    buildTimestamp: {
+      displayName: 'BuildTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    componentId: {
-      displayName: 'ComponentId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    componentPath: {
-      displayName: 'ComponentPath';
+    componentName: {
+      displayName: 'ComponentName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,6 +41,12 @@ export namespace flagComponentStatus {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,23 +59,29 @@ export namespace flagComponentStatus {
       nullable: false;
       type: 'string';
     };
-    isExecutable: {
-      displayName: 'IsExecutable';
+    isMounted: {
+      displayName: 'IsMounted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    lastModified: {
-      displayName: 'LastModified';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     lineCount: {
       displayName: 'LineCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace flagComponentStatus {
   };
 
   /**
-   * Update whether a Svelte component is executable based on dependency resolution status.
+   * Updates the isMounted flag on a Svelte component to reflect its current runtime state.
    */
   export interface Params {
-    readonly blueprintId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly componentId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly componentPath: ActionParam.PrimitiveType<'string'>;
+    readonly componentName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isExecutable: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isMounted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly lineCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace flagComponentStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update whether a Svelte component is executable based on dependency resolution status.
+     * Updates the isMounted flag on a Svelte component to reflect its current runtime state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagComponentStatus.Params,
@@ -132,30 +148,32 @@ export namespace flagComponentStatus {
 }
 
 /**
- * Update whether a Svelte component is executable based on dependency resolution status.
+ * Updates the isMounted flag on a Svelte component to reflect its current runtime state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [blueprintId]
- * @param {ActionParam.PrimitiveType<"string">} componentId
- * @param {ActionParam.PrimitiveType<"string">} componentPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} componentName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isExecutable
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"boolean">} isMounted
  * @param {ActionParam.PrimitiveType<"integer">} lineCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagComponentStatus extends ActionDefinition<flagComponentStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagComponentStatus';
-    description: 'Update whether a Svelte component is executable based on dependency resolution status.';
-    displayName: 'Flag Component Executability';
+    description: 'Updates the isMounted flag on a Svelte component to reflect its current runtime state.';
+    displayName: 'Flag Component Status';
     modifiedEntities: {
       SvelteComponent: {
         created: true;
