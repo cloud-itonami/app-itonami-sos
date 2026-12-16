@@ -11,26 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerScaffoldArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    blueprintId: {
-      displayName: 'BlueprintId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     byteSize: {
       displayName: 'ByteSize';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    checkId: {
-      displayName: 'CheckId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -47,14 +35,20 @@ export namespace registerScaffoldArtifact {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    extractionDate: {
-      displayName: 'ExtractionDate';
+    extractionTimestamp: {
+      displayName: 'ExtractionTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -71,8 +65,14 @@ export namespace registerScaffoldArtifact {
       nullable: false;
       type: 'string';
     };
-    migrationId: {
-      displayName: 'MigrationId';
+    isExecutable: {
+      displayName: 'IsExecutable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -81,6 +81,12 @@ export namespace registerScaffoldArtifact {
       displayName: 'Origin';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -98,32 +104,34 @@ export namespace registerScaffoldArtifact {
   };
 
   /**
-   * Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.
+   * Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
-
-    readonly blueprintId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly byteSize: ActionParam.PrimitiveType<'integer'>;
 
-    readonly checkId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly extractionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly extractionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly filePath: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isExecutable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly origin: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace registerScaffoldArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.
+     * Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerScaffoldArtifact.Params,
@@ -148,31 +156,32 @@ export namespace registerScaffoldArtifact {
 }
 
 /**
- * Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.
+ * Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"string">} [blueprintId]
  * @param {ActionParam.PrimitiveType<"integer">} byteSize
- * @param {ActionParam.PrimitiveType<"string">} [checkId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [extractionDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [extractionTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [migrationId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isExecutable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} origin
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerScaffoldArtifact extends ActionDefinition<registerScaffoldArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerScaffoldArtifact';
-    description: 'Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.';
+    description: 'Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.';
     displayName: 'Register Scaffold Artifact';
     modifiedEntities: {
       ScaffoldArtifact: {

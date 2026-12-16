@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sos under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,24 @@ export const objScaffoldArtifact = defineObject({
   apiName: "ScaffoldArtifact",
   displayName: "Scaffold Artifact",
   pluralDisplayName: "Scaffold Artifacts",
-  description: "A tracked file inherited or added during the scaffold extraction from etzhayyim/root.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "A tracked file or component extracted from the upstream etzhayyim/root repository during scaffold generation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
+    entityId: str(),
     filePath: str(),
     origin: str(),
     byteSize: int(),
-    extractionDate: ts(),
-    blueprintId: str(),
-    checkId: str(),
-    migrationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    extractionTimestamp: ts(),
+    isExecutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,65 +155,22 @@ export const objCustodyRecord = defineObject({
   apiName: "CustodyRecord",
   displayName: "Custody Record",
   pluralDisplayName: "Custody Records",
-  description: "A custody verification entry confirming that inherited and added files remain unmodified.",
-  primaryKeyPropertyApiName: "custodyId",
-  titlePropertyApiName: "custodyId",
+  description: "An immutable record binding a scaffold artifact to a specific custody state and validation digest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    custodyId: str(),
-    verifiedAt: ts(),
-    inheritedCount: int(),
-    addedCount: int(),
-    isIntact: bool(),
-    artifactId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationCheck = defineObject({
-  apiName: "VerificationCheck",
-  displayName: "Verification Check",
-  pluralDisplayName: "Verification Checks",
-  description: "A machine-executable check defined in verify-docs-claims.cljk to validate documentation claims.",
-  primaryKeyPropertyApiName: "checkId",
-  titlePropertyApiName: "checkId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    checkId: str(),
-    claimText: str(),
-    result: str(),
-    runDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBlueprintDefinition = defineObject({
-  apiName: "BlueprintDefinition",
-  displayName: "Blueprint Definition",
-  pluralDisplayName: "Blueprint Definitions",
-  description: "The blueprint.edn classification record defining the domain and ISIC code for the scaffold.",
-  primaryKeyPropertyApiName: "blueprintId",
-  titlePropertyApiName: "blueprintId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    blueprintId: str(),
-    isicRev5Code: str(),
-    domainSlug: str(),
-    blueprintName: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    custodyTimestamp: ts(),
+    integrityScore: dbl(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,19 +180,49 @@ export const objMigrationEntry = defineObject({
   apiName: "MigrationEntry",
   displayName: "Migration Entry",
   pluralDisplayName: "Migration Entrys",
-  description: "An entry in migration.edn tracking allowed additions and migration state.",
-  primaryKeyPropertyApiName: "migrationId",
-  titlePropertyApiName: "migrationId",
+  description: "A record tracking allowed additions or changes permitted by migration.edn during scaffold extraction.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    migrationId: str(),
-    allowedAdditions: str(),
-    migrationState: str(),
-    migratedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    changeType: str(),
+    allowedBy: str(),
+    migrationTimestamp: ts(),
+    isReversible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVerificationCheck = defineObject({
+  apiName: "VerificationCheck",
+  displayName: "Verification Check",
+  pluralDisplayName: "Verification Checks",
+  description: "A machine-executable documentation or custody verification step run via verify-docs-claims.cljk.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    checkName: str(),
+    status: str(),
+    lastRunTimestamp: ts(),
+    failureCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -200,51 +232,56 @@ export const objSvelteComponent = defineObject({
   apiName: "SvelteComponent",
   displayName: "Svelte Component",
   pluralDisplayName: "Svelte Components",
-  description: "A Svelte source file within the appview scaffold, tracked for executability status.",
-  primaryKeyPropertyApiName: "componentId",
-  titlePropertyApiName: "componentId",
+  description: "A Svelte frontend component tracked within the appview scaffold, representing the visualisation layer.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    componentId: str(),
-    componentPath: str(),
+    entityId: str(),
+    componentName: str(),
     lineCount: int(),
-    isExecutable: bool(),
-    lastModified: ts(),
-    blueprintId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isMounted: bool(),
+    buildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsScaffoldArtifact = defineLink({
-  apiName: "containsScaffoldArtifact",
-  one: {
-    object: objBlueprintDefinition,
-    metadata: {
-      apiName: "scaffoldArtifacts",
-      displayName: "scaffoldArtifacts",
-      pluralDisplayName: "scaffoldArtifacts",
-      visibility: "NORMAL",
-    },
+export const objBlueprintDefinition = defineObject({
+  apiName: "BlueprintDefinition",
+  displayName: "Blueprint Definition",
+  pluralDisplayName: "Blueprint Definitions",
+  description: "Top-level blueprint metadata from blueprint.edn defining the domain classification and ISIC code.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    blueprintId: str(),
+    isicRev5Code: str(),
+    domainSlug: str(),
+    creationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objScaffoldArtifact,
-    metadata: {
-      apiName: "blueprintDefinition",
-      displayName: "blueprintDefinition",
-      pluralDisplayName: "blueprintDefinition",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "blueprintId",
 });
 
-export const linkVerifiedByCustodyRecord = defineLink({
-  apiName: "verifiedByCustodyRecord",
+export const linkScaffoldArtifactHasCustodyRecord = defineLink({
+  apiName: "scaffoldArtifactHasCustodyRecord",
   one: {
     object: objScaffoldArtifact,
     metadata: {
@@ -263,40 +300,17 @@ export const linkVerifiedByCustodyRecord = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "artifactId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkChecksClaim = defineLink({
-  apiName: "checksClaim",
-  one: {
-    object: objVerificationCheck,
-    metadata: {
-      apiName: "checkedArtifacts",
-      displayName: "checkedArtifacts",
-      pluralDisplayName: "checkedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objScaffoldArtifact,
-    metadata: {
-      apiName: "verificationCheck",
-      displayName: "verificationCheck",
-      pluralDisplayName: "verificationCheck",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "checkId",
-});
-
-export const linkPermitsAddition = defineLink({
-  apiName: "permitsAddition",
+export const linkMigrationEntryAffectsScaffoldArtifact = defineLink({
+  apiName: "migrationEntryAffectsScaffoldArtifact",
   one: {
     object: objMigrationEntry,
     metadata: {
-      apiName: "permittedArtifacts",
-      displayName: "permittedArtifacts",
-      pluralDisplayName: "permittedArtifacts",
+      apiName: "affectedScaffoldArtifacts",
+      displayName: "affectedScaffoldArtifacts",
+      pluralDisplayName: "affectedScaffoldArtifacts",
       visibility: "NORMAL",
     },
   },
@@ -309,13 +323,36 @@ export const linkPermitsAddition = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "migrationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostsComponent = defineLink({
-  apiName: "hostsComponent",
+export const linkVerificationCheckValidatesCustodyRecord = defineLink({
+  apiName: "verificationCheckValidatesCustodyRecord",
   one: {
-    object: objBlueprintDefinition,
+    object: objVerificationCheck,
+    metadata: {
+      apiName: "validatedCustodyRecords",
+      displayName: "validatedCustodyRecords",
+      pluralDisplayName: "validatedCustodyRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCustodyRecord,
+    metadata: {
+      apiName: "verificationCheck",
+      displayName: "verificationCheck",
+      pluralDisplayName: "verificationCheck",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSvelteComponentBelongsToScaffoldArtifact = defineLink({
+  apiName: "svelteComponentBelongsToScaffoldArtifact",
+  one: {
+    object: objSvelteComponent,
     metadata: {
       apiName: "svelteComponents",
       displayName: "svelteComponents",
@@ -324,7 +361,30 @@ export const linkHostsComponent = defineLink({
     },
   },
   toMany: {
-    object: objSvelteComponent,
+    object: objScaffoldArtifact,
+    metadata: {
+      apiName: "scaffoldArtifact",
+      displayName: "scaffoldArtifact",
+      pluralDisplayName: "scaffoldArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBlueprintDefinitionGovernsScaffoldArtifact = defineLink({
+  apiName: "blueprintDefinitionGovernsScaffoldArtifact",
+  one: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "governedScaffoldArtifacts",
+      displayName: "governedScaffoldArtifacts",
+      pluralDisplayName: "governedScaffoldArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objScaffoldArtifact,
     metadata: {
       apiName: "blueprintDefinition",
       displayName: "blueprintDefinition",
@@ -332,39 +392,66 @@ export const linkHostsComponent = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "blueprintId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifyCustodyIntegrity = defineCreateObjectAction({
-  objectType: objCustodyRecord,
-  apiName: "verify-custody-integrity",
-  displayName: "Verify Custody Integrity",
-  description: "Re-run the custody verification to confirm that all 14 inherited and 2 added files remain unmodified since extraction.",
-  status: "active",
-  parameterConfiguration: {
-    custodyId: reqStr(),
-    verifiedAt: reqTs(),
-    inheritedCount: reqInt(),
-    addedCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiSosScaffoldToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSosScaffoldGovernedRecords",
+      displayName: "itonamiSosScaffoldGovernedRecords",
+      pluralDisplayName: "itonamiSosScaffoldGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objScaffoldArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionRunDocumentationCheck = defineCreateObjectAction({
-  objectType: objVerificationCheck,
-  apiName: "run-documentation-check",
-  displayName: "Run Documentation Claim Check",
-  description: "Execute a single documentation claim verification via docs/verify-docs-claims.cljk and record the result.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiSosScaffoldToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSosScaffoldDomainItems",
+      displayName: "itonamiSosScaffoldDomainItems",
+      pluralDisplayName: "itonamiSosScaffoldDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objScaffoldArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionFlagComponentStatus = defineCreateObjectAction({
+  objectType: objSvelteComponent,
+  apiName: "flag-component-status",
+  displayName: "Flag Component Status",
+  description: "Updates the isMounted flag on a Svelte component to reflect its current runtime state.",
   status: "active",
   parameterConfiguration: {
-    checkId: reqStr(),
-    claimText: reqStr(),
-    result: reqStr(),
-    runDate: reqTs(),
+    entityId: reqStr(),
+    componentName: reqStr(),
+    lineCount: reqInt(),
+    isMounted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,13 +464,32 @@ export const actionRegisterScaffoldArtifact = defineCreateObjectAction({
   objectType: objScaffoldArtifact,
   apiName: "register-scaffold-artifact",
   displayName: "Register Scaffold Artifact",
-  description: "Register a new file artifact with its origin (inherited or added) and byte size for custody tracking.",
+  description: "Registers a new file or component as a tracked scaffold artifact with origin and byte-size metadata.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
+    entityId: reqStr(),
     filePath: reqStr(),
     origin: reqStr(),
     byteSize: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunDocumentationCheck = defineCreateObjectAction({
+  objectType: objVerificationCheck,
+  apiName: "run-documentation-check",
+  displayName: "Run Documentation Check",
+  description: "Executes a documentation verification step and updates the check status and lastRunTimestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    checkName: reqStr(),
+    status: reqStr(),
+    lastRunTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +502,13 @@ export const actionUpdateMigrationState = defineCreateObjectAction({
   objectType: objMigrationEntry,
   apiName: "update-migration-state",
   displayName: "Update Migration State",
-  description: "Transition the migration entry state and record the timestamp of the last state change.",
+  description: "Advances the migration entry state, recording whether the change is reversible and updating the timestamp.",
   status: "active",
   parameterConfiguration: {
-    migrationId: reqStr(),
-    allowedAdditions: reqStr(),
-    migrationState: reqStr(),
-    migratedAt: reqTs(),
+    entityId: reqStr(),
+    changeType: reqStr(),
+    allowedBy: reqStr(),
+    migrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -411,17 +517,17 @@ export const actionUpdateMigrationState = defineCreateObjectAction({
   },
 });
 
-export const actionFlagComponentStatus = defineCreateObjectAction({
-  objectType: objSvelteComponent,
-  apiName: "flag-component-status",
-  displayName: "Flag Component Executability",
-  description: "Update whether a Svelte component is executable based on dependency resolution status.",
+export const actionVerifyCustodyIntegrity = defineCreateObjectAction({
+  objectType: objCustodyRecord,
+  apiName: "verify-custody-integrity",
+  displayName: "Verify Custody Integrity",
+  description: "Recomputes the validation digest and integrity score for a custody record to confirm admission binding.",
   status: "active",
   parameterConfiguration: {
-    componentId: reqStr(),
-    componentPath: reqStr(),
-    lineCount: reqInt(),
-    isExecutable: reqBool(),
+    entityId: reqStr(),
+    custodyTimestamp: reqTs(),
+    integrityScore: reqDbl(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
